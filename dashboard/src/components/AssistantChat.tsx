@@ -174,13 +174,13 @@ export function AssistantWidget() {
         onClick={() => setOpen(!open)}
         aria-label="Abrir asistente técnico"
         style={{
-          position: 'fixed', right: 24, bottom: 24, zIndex: 1000, width: 60, height: 60,
-          borderRadius: '50%', border: 'none', background: 'var(--primary)', color: '#fff',
-          fontSize: 26, cursor: 'pointer', boxShadow: '0 4px 16px rgba(0,0,0,.4)',
+          position: 'fixed', right: 24, bottom: 24, zIndex: 1000, height: 56, padding: '0 20px',
+          borderRadius: 999, border: '2px solid #fff', fontWeight: 700, background: 'var(--primary)', color: '#fff',
+          fontSize: 16, cursor: 'pointer', boxShadow: '0 4px 16px rgba(0,0,0,.4)',
         }}
         title="Asistente técnico: pregunta sobre el código de Kavana Warehouse"
       >
-        💬
+        💬 Pregúntale a la IA
       </button>
 
       {open && (
