@@ -5,30 +5,31 @@ import { useState, useRef, FormEvent } from 'react'
 // Reutilizado en el widget flotante del login y en la página /asistente.
 const API_ASSISTANT = '/api/v1/assistant'
 
-// Preguntas rápidas: lo que suele preguntar un CTO o un reclutador. Cada una
-// tiene respuesta directa en docs/PREGUNTAS_FRECUENTES.md.
-export const PREGUNTAS_RAPIDAS: { tema: string; preguntas: string[] }[] = [
-  { tema: 'Producto', preguntas: [
-    '¿Qué es Kavana Warehouse y qué problema resuelve?',
-    '¿Qué escenarios enseña la demo?',
-    '¿Quién lo ha hecho y qué papel tuvo la IA?',
-  ] },
-  { tema: 'Arquitectura', preguntas: [
-    '¿Qué stack usa?',
-    '¿Por qué un monolito y no microservicios?',
-    '¿Cómo se calculan los costes y las mermas?',
-  ] },
-  { tema: 'Seguridad', preguntas: [
-    '¿Cómo se aísla a cada empresa (multi-tenant)?',
-    '¿Cómo funciona la autenticación?',
-  ] },
-  { tema: 'Calidad y despliegue', preguntas: [
-    '¿Cuántos tests tiene y qué cubren?',
-    '¿Cuánto cuesta mantenerlo?',
-    '¿Escala?',
-    '¿Qué falta o qué haría después?',
-  ] },
+// Preguntas a un clic con la respuesta ya escrita (T-215): no llaman a la API.
+export const PREGUNTAS_RAPIDAS: { pregunta: string; respuesta: string }[] = [
+ {
+  "pregunta": "¿Qué gasto controla?",
+  "respuesta": "El de los consumibles que no van dentro del producto pero se gastan cada día: guantes, discos de corte, hilo de soldadura, aceite, fleje. Lleva la cuenta por sección y avisa si, al ritmo del mes, una sección va a pasarse de presupuesto."
+ },
+ {
+  "pregunta": "¿Cómo detecta dónde se pierde material?",
+  "respuesta": "Un supervisor cuenta lo que hay de verdad en la estantería. La diferencia entre lo que dice el sistema y lo contado es la merma, valorada en euros. Lo que no se ha contado aparece como pendiente, no se da por bueno."
+ },
+ {
+  "pregunta": "¿Qué puedo probar en la demo?",
+  "respuesta": "Entra como oficina con un clic: verás el gasto de cada sección frente a su presupuesto, las mermas con su coste, los consumibles bajo mínimo y la propuesta de compra."
+ },
+ {
+  "pregunta": "¿Los datos son reales?",
+  "respuesta": "No. Es una planta metalúrgica inventada, Industrias Metálicas Demo, S.L., para poder probarlo sin datos de ninguna empresa."
+ },
+ {
+  "pregunta": "¿Qué hizo Jorge?",
+  "respuesta": "Jorge, con 8 años de operario en el metal, detectó el problema en planta, decidió cómo tenía que funcionar y dirigió el prototipo con IA, que escribió el código. No se presenta como programador: lo entrega para que un equipo técnico lo lleve a producción."
+ }
 ]
+
+const normalizar = (t: string) => t.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '')
 
 const estiloChip: React.CSSProperties = {
   padding: '6px 10px', background: 'var(--gray-100)', border: '1px solid var(--gray-200)',
@@ -54,7 +55,12 @@ export function AssistantChat() {
     if (!pregunta || loading) return
     setVerRapidas(false)
     setMsgs((m) => [...m, { role: 'user', text: pregunta }])
-    setQ(prompt ? '' : '')
+    setQ('')
+    const fija = PREGUNTAS_RAPIDAS.find((p) => normalizar(p.pregunta) === normalizar(pregunta))
+    if (fija) {
+      setMsgs((m) => [...m, { role: 'bot', text: fija.respuesta }])
+      return
+    }
     setLoading(true)
     try {
       const res = await fetch(API_ASSISTANT, {
@@ -84,18 +90,13 @@ export function AssistantChat() {
         {msgs.length === 0 && (
           <div style={{ color: 'var(--gray-500)', fontSize: 12 }}>
             <div style={{ marginBottom: 10 }}>
-              Pregunta lo que quieras sobre el proyecto (arquitectura, decisiones, seguridad, costes...).
+              Toca una pregunta o escribe la tuya.
             </div>
-            {PREGUNTAS_RAPIDAS.map(({ tema, preguntas }) => (
-              <div key={tema} style={{ marginBottom: 10 }}>
-                <div style={{ fontWeight: 700, fontSize: 11, textTransform: 'uppercase', letterSpacing: '.04em', marginBottom: 4 }}>{tema}</div>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-                  {preguntas.map((s) => (
-                    <button key={s} type="button" onClick={() => enviar(undefined, s)} style={estiloChip}>{s}</button>
-                  ))}
-                </div>
-              </div>
-            ))}
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+              {PREGUNTAS_RAPIDAS.map(({ pregunta }) => (
+                <button key={pregunta} type="button" onClick={() => enviar(undefined, pregunta)} style={estiloChip}>{pregunta}</button>
+              ))}
+            </div>
           </div>
         )}
         {msgs.map((m, i) => (
@@ -127,7 +128,7 @@ export function AssistantChat() {
           </button>
           {verRapidas && (
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 6, maxHeight: 140, overflowY: 'auto' }}>
-              {PREGUNTAS_RAPIDAS.flatMap(({ preguntas }) => preguntas).map((s) => (
+              {PREGUNTAS_RAPIDAS.map(({ pregunta: s }) => (
                 <button key={s} type="button" disabled={loading} onClick={() => enviar(undefined, s)} style={estiloChip}>{s}</button>
               ))}
             </div>
@@ -178,7 +179,7 @@ export function AssistantWidget() {
           borderRadius: 999, border: '2px solid #fff', fontWeight: 700, background: 'var(--primary)', color: '#fff',
           fontSize: 16, cursor: 'pointer', boxShadow: '0 4px 16px rgba(0,0,0,.4)',
         }}
-        title="Asistente técnico: pregunta sobre el código de Kavana Warehouse"
+        title="Pregunta sobre Kavana Warehouse"
       >
         💬 Pregúntale a la IA
       </button>
@@ -193,9 +194,9 @@ export function AssistantWidget() {
           }}
         >
           <div style={{ padding: '14px 16px', background: 'var(--gray-100)', borderBottom: '1px solid var(--gray-200)' }}>
-            <div style={{ fontWeight: 900, fontSize: 14 }}>💬 Asistente técnico de Kavana Warehouse</div>
+            <div style={{ fontWeight: 900, fontSize: 14 }}>💬 Pregunta sobre Kavana Warehouse</div>
             <div style={{ fontSize: 11, color: 'var(--gray-500)', marginTop: 2 }}>
-              Responde con la documentación, ADRs y decisiones reales del proyecto.
+              Qué resuelve, qué puedes probar y quién lo ha hecho.
             </div>
           </div>
           <AssistantChat />

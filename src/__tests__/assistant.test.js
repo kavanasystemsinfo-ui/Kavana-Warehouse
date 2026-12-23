@@ -50,21 +50,18 @@ describe('assistantService corpus', () => {
 });
 
 describe('Preguntas rápidas del chat', () => {
-  // Las preguntas de los botones del panel (AssistantChat.tsx) deben encontrar su
-  // respuesta revisada en docs/PREGUNTAS_FRECUENTES.md entre los fragmentos recuperados.
+  // T-215: cada botón del panel (AssistantChat.tsx) lleva su respuesta escrita y no llama a la API.
   const fs = require('fs');
   const path = require('path');
   const chat = fs.readFileSync(path.join(__dirname, '../../dashboard/src/components/AssistantChat.tsx'), 'utf8');
-  const preguntas = [...chat.matchAll(/^\s+'(¿[^']+)',?$/gm)].map((m) => m[1]);
+  const lista = JSON.parse(chat.split('PREGUNTAS_RAPIDAS: { pregunta: string; respuesta: string }[] = ')[1].split(/\r?\n\r?\nconst normalizar/)[0]);
 
   it('hay preguntas rápidas en el chat', () => {
-    expect(preguntas.length).toBeGreaterThanOrEqual(8);
+    expect(lista.length).toBeGreaterThanOrEqual(5);
   });
 
-  it.each(preguntas)('"%s" recupera su respuesta de PREGUNTAS_FRECUENTES', (pregunta) => {
-    const { buscar, getIndice } = require('../services/assistantService');
-    const titulo = pregunta.replace(/\s+/g, ' ').trim();
-    const docs = buscar(getIndice(), pregunta);
-    expect(docs.some((d) => d.fuente === 'docs/PREGUNTAS_FRECUENTES.md' && d.titulo.startsWith(titulo.slice(0, 25)))).toBe(true);
+  it.each(lista)('"$pregunta" tiene respuesta escrita', ({ pregunta, respuesta }) => {
+    expect(pregunta.startsWith('¿')).toBe(true);
+    expect(respuesta.length).toBeGreaterThan(60);
   });
 });
