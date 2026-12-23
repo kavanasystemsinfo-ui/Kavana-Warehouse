@@ -137,6 +137,16 @@ Para que cualquier visitante pruebe la app sin contaminar los datos compartidos:
   del mes suben solos. Idempotente (no duplica si ya se simuló hoy) y autorreparable: si el cron
   falló unos días, la siguiente ejecución rellena los días que faltan (hasta 120).
 
+### La simulación en GitHub Actions (T-217)
+
+`.github/workflows/simulador-demo.yml` lanza `prisma/simulate-daily.js` a las 06:37 UTC, sin depender del VPS. Está
+apagado hasta que se configure en el repo (Settings, Secrets and variables, Actions):
+
+- Secreto `DEMO_DATABASE_URL`: la misma cadena que usa el VPS.
+- Variable `SIMULADOR_ACTIVO` con valor `true`. Cualquier otro valor lo apaga.
+
+En un repo público GitHub desactiva los cron tras 60 días sin actividad: se reactivan en la pestaña Actions.
+
 ## Notas de arquitectura descartada
 
 Durante el Hito 7 se consideraron opciones que quedaron descartadas y cuyo código

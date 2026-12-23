@@ -1,0 +1,48 @@
+# Mantiene viva la demo pública sin depender del VPS (T-217).
+# Apagado hasta que exista la variable del repo SIMULADOR_ACTIVO=true. Ver docs/deployment.md.
+name: Simulador de la demo
+
+on:
+  schedule:
+    - cron: '37 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: simulador-demo
+  cancel-in-progress: false
+
+jobs:
+  demo:
+    if: vars.SIMULADOR_ACTIVO == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci --no-audit --no-fund
+
+      - name: Generar el cliente de Prisma
+        env:
+          DATABASE_URL: postgresql://sin-conexion@localhost:5432/sin-conexion
+        run: npx prisma generate
+
+      - name: Simular los días que falten
+        env:
+          DATABASE_URL: ${{ secrets.DEMO_DATABASE_URL }}
+          TZ: Europe/Madrid
+        run: |
+          : "${DATABASE_URL:?Falta el secreto DEMO_DATABASE_URL}"
+          # El registro es público: que un error de conexión no enseñe el servidor ni el usuario.
+          node -e 'const u = new URL(process.env.DATABASE_URL); for (const v of [u.hostname, u.username, u.password, decodeURIComponent(u.password)]) if (v) console.log("::add-mask::" + v)'
+          node prisma/simulate-daily.js
