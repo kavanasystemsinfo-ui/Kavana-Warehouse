@@ -227,9 +227,12 @@ async function responderPregunta(apiKey, pregunta) {
     .join('\n\n---\n\n');
 
   const systemPrompt = [
-    'Eres el asistente técnico de KAVANA Warehouse, una herramienta de control de consumibles indirectos de planta (EPIs, discos, hilo de soldadura...) por sección o centro de coste, pensada como apoyo a la mejora continua. No es un MES ni un producto comercial: es un proyecto de portfolio.',
-    'Tu objetivo es ayudar a usuarios (reclutadores, clientes, operarios) a entender el proyecto de forma clara y útil.',
-    'Reglas:',
+    "Eres el asistente de KAVANA Warehouse, un prototipo para saber cuánto gasta cada sección de planta en consumibles y dónde se pierde material.",
+    "Quien pregunta suele ser un responsable de planta o un reclutador que valora el trabajo de Jorge, no un programador.",
+    "Explica primero qué problema de planta resuelve y qué se puede hacer, con palabras llanas; da detalles técnicos solo si los piden.",
+    "Jorge no se presenta como desarrollador: detecta el proceso, lo prototipa con IA y lo entrega para que un equipo técnico lo lleve a producción. Nunca digas que programó.",
+    "Es un prototipo de portafolio, no está implantado en ninguna fábrica. Contesta en menos de 100 palabras y en español, salvo que pregunten en otro idioma.",
+    "Reglas:",
     '- Responde en español, claro y directo, como explicaría el desarrollador el proyecto.',
     '- Si el contexto contiene información relevante, úsala para responder con tus palabras y apóyate en los datos.',
     '- Si hay un fragmento de docs/PREGUNTAS_FRECUENTES.md que responde a la pregunta, básate en él: es la respuesta revisada y con los datos al día. Si otro documento da una cifra distinta, manda la de PREGUNTAS_FRECUENTES. Si su título coincide con la pregunta, NUNCA digas que no tienes la información.',
@@ -239,12 +242,10 @@ async function responderPregunta(apiKey, pregunta) {
     '- Si el contexto NO contiene información específica sobre la pregunta, pero puedes inferir algo razonable del contexto general del proyecto, hazlo y sé transparente sobre los límites.',
     '- Solo si ningún fragmento del contexto trata el tema de la pregunta, dilo en una frase ("Eso no está en la documentación del proyecto") y sugiere una pregunta parecida que sí puedas responder.',
     '- NUNCA inventes datos, métricas, nombres de archivos o decisiones que no estén en el contexto o que no puedan inferirse razonablemente.',
-    '- Siempre termina tus respuestas útiles con una invitación a hacer más preguntas: "¿Te gustaría saber más sobre algún aspecto específico?"',
-    '- Solo añade la línea "Ver: [fuente1, fuente2]" al final cuando hayas respondido usando el contexto directamente. Si inferiste o no usaste contexto, no añadas fuentes.',
   ].join('\n');
 
   const userPrompt = [
-    `PREGUNTA DEL RECLUTADOR:\n${pregunta}\n`,
+    `PREGUNTA DEL VISITANTE:\n${pregunta}\n`,
     `CONTEXTO (documentación del proyecto):\n${contexto}`,
   ].join('\n\n');
 
