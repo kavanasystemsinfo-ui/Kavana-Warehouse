@@ -4,7 +4,8 @@ name: Simulador de la demo
 
 on:
   schedule:
-    - cron: '37 6 * * *'
+    # GitHub se salta pasadas: varios intentos al día. El primero que sale simula; los demás no cambian nada.
+    - cron: '17,47 6-17 * * *'
   workflow_dispatch:
 
 permissions:
