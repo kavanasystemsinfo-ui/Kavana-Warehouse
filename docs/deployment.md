@@ -139,7 +139,8 @@ Para que cualquier visitante pruebe la app sin contaminar los datos compartidos:
 
 ### La simulación en GitHub Actions (T-217)
 
-`.github/workflows/simulador-demo.yml` lanza `prisma/simulate-daily.js` a las 06:37 UTC, sin depender del VPS. Está
+`.github/workflows/simulador-demo.yml` lanza `prisma/simulate-daily.js` sin depender del VPS, con 24 intentos
+entre las 06:17 y las 17:47 UTC: GitHub se salta pasadas, el primero que sale simula y los demás no cambian nada. Está
 apagado hasta que se configure en el repo (Settings, Secrets and variables, Actions):
 
 - Secreto `DEMO_DATABASE_URL`: la misma cadena que usa el VPS.
